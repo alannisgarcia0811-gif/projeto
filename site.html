@@ -1,0 +1,276 @@
+<!DOCTYPE html><html lang="pt-br"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ouvidoria Digital Integrada - Voz Ativa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .chat-gradient { background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); }
+        .status-badge { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .hero-bg {
+            background-image: linear-gradient(rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.9)), url('https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&q=80&w=1200');
+            background-size: cover; background-position: center;
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .logo-icon {
+            background: #2563eb; color: white; width: 40px; height: 40px;
+            border-radius: 12px; display: flex; align-items: center; justify-content: center;
+            transform: rotate(-10deg); box-shadow: 4px 4px 0px #dbeafe;
+        }
+    </style></head><body class="bg-slate-50 text-slate-800 font-sans">
+
+    <div vw class="enabled">
+        <div vw-access-button class="active"></div>
+        <div vw-plugin-wrapper>
+            <div class="vw-plugin-top-wrapper"></div>
+        </div>
+    </div>
+    <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+    <script>
+        new window.VLibras.Widget('https://vlibras.gov.br/app');
+    </script>
+    <nav class="bg-white shadow-sm border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="logo-icon"><i class="fas fa-comment-medical text-xl"></i></div>
+                <div class="flex flex-col">
+                    <span class="font-black text-xl text-slate-900 tracking-tighter leading-none italic uppercase">Voz <span class="text-blue-600">Ativa</span></span>
+                    <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Ouvidoria Inteligente</span>
+                </div>
+            </div>
+            <div class="hidden lg:flex items-center space-x-6">
+                <div class="flex items-center text-blue-600 bg-blue-50 px-4 py-1.5 rounded-full border border-blue-100 text-xs font-bold uppercase tracking-widest">
+                    <i class="fas fa-robot mr-2"></i> IA Ouvidoria Ativa
+                </div>
+                <a href="tel:192" class="bg-red-600 text-white px-6 py-2 rounded-full font-black text-sm hover:bg-red-700 transition shadow-lg">Emergência 192</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero-bg text-white py-20 px-4 text-center">
+        <div class="max-w-7xl mx-auto">
+            <span class="bg-blue-600/20 text-blue-400 px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest mb-6 inline-block border border-blue-500/30">Canal Digital de Transparência</span>
+            <h1 class="text-5xl md:text-6xl font-black mb-6 tracking-tighter uppercase italic">Sua voz melhora a saúde</h1>
+            <p class="text-xl text-slate-300 max-w-2xl mx-auto font-light">Relate seu atendimento de forma anônima ou identificada. Nossa IA processa sua demanda em tempo real.</p>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 -mt-16 pb-20">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <div id="ia-container" class="lg:col-span-2 bg-white rounded-[40px] shadow-2xl overflow-hidden flex flex-col h-[650px] border border-slate-200">
+                <div class="bg-slate-900 p-6 text-white flex justify-between items-center">
+                    <div class="flex items-center space-x-4">
+                        <div class="relative">
+                            <div class="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center border border-slate-700 shadow-xl">
+                                <i class="fas fa-user-shield text-2xl"></i>
+                            </div>
+                            <span class="absolute -bottom-1 -right-1 block w-4 h-4 bg-green-500 border-2 border-slate-900 rounded-full status-badge"></span>
+                        </div>
+                        <div>
+                            <p class="font-black text-lg tracking-tight uppercase">Ouvidoria IA</p>
+                            <p class="text-[10px] text-blue-400 font-bold uppercase tracking-widest mt-1">Status: Online agora</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex-1 p-6 overflow-y-auto chat-gradient space-y-6 custom-scrollbar" id="chat-window">
+                    <div class="flex items-start">
+                        <div class="bg-white p-5 rounded-3xl rounded-tl-none shadow-md max-w-[85%] border border-slate-100 text-slate-700">
+                            <p class="text-blue-600 font-black text-[10px] uppercase tracking-widest mb-2">Ouvidoria diz:</p>
+                            Olá! Sou o assistente da **Ouvidoria Digital**. Estou aqui para registrar sua experiência na UPA. 
+                            Como você deseja realizar seu relato?
+                            <div class="mt-4 flex flex-wrap gap-2">
+                                <button onclick="setMode('anonimo')" class="bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-slate-700 transition uppercase tracking-wider">Modo Anônimo</button>
+                                <button onclick="setMode('identificado')" class="bg-blue-600 text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-blue-700 transition uppercase tracking-wider">Identificar-me</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6 border-t bg-white">
+                    <div class="relative flex items-center">
+                        <input type="text" id="user-input" placeholder="Escolha um modo acima..." disabled
+                            class="w-full border-slate-200 border-2 rounded-3xl px-8 py-5 focus:outline-none focus:border-blue-600 bg-slate-50 transition-all pr-16 shadow-inner disabled:opacity-50">
+                        <button onclick="sendMessage()" id="send-btn" disabled
+                            class="absolute right-3 bg-blue-600 text-white w-12 h-12 rounded-2xl flex items-center justify-center hover:bg-blue-700 shadow-lg disabled:bg-slate-300 transition-all">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                    <p id="mode-indicator" class="text-[9px] text-center text-slate-400 mt-4 font-black uppercase tracking-[0.2em]">Criptografado e Seguro</p>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                <div class="bg-white p-8 rounded-[40px] shadow-xl border border-slate-100">
+                    <h3 class="font-black text-slate-900 uppercase tracking-widest text-xs mb-6 flex items-center italic">
+                        <span class="w-10 h-1 bg-blue-600 mr-3 rounded-full"></span> Demanda por Risco
+                    </h3>
+                    <div class="h-64 relative">
+                        <canvas id="chartManchester"></canvas>
+                    </div>
+                    <div class="mt-6 grid grid-cols-2 gap-2 text-[9px] font-bold uppercase">
+                        <div class="flex items-center"><span class="w-2 h-2 rounded-full bg-red-600 mr-2"></span> Emergência</div>
+                        <div class="flex items-center"><span class="w-2 h-2 rounded-full bg-orange-500 mr-2"></span> Muito Urgente</div>
+                        <div class="flex items-center"><span class="w-2 h-2 rounded-full bg-yellow-400 mr-2"></span> Urgente</div>
+                        <div class="flex items-center"><span class="w-2 h-2 rounded-full bg-green-500 mr-2"></span> Pouco Urgente</div>
+                        <div class="flex items-center"><span class="w-2 h-2 rounded-full bg-blue-500 mr-2"></span> Não Urgente</div>
+                    </div>
+                </div>
+
+                <div class="bg-blue-600 p-8 rounded-[40px] shadow-xl text-white">
+                    <p class="text-[10px] font-black uppercase tracking-widest opacity-70 mb-2">Resumo do Dia</p>
+                    <p class="text-3xl font-black italic tracking-tighter mb-4">98.4%</p>
+                    <p class="text-sm font-medium leading-tight">Taxa de satisfação resolutiva processada pela Ouvidoria hoje.</p>
+                </div>
+            </div>
+        </div>
+
+        <section class="mt-20">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-12 gap-4">
+                <div>
+                    <h2 class="text-4xl font-black text-slate-900 uppercase italic tracking-tighter">Vozes da Comunidade</h2>
+                    <p class="text-slate-500 font-medium italic">Últimos relatos processados e anonimizados pela Ouvidoria</p>
+                </div>
+                <div class="bg-white px-6 py-3 rounded-2xl shadow-sm border border-slate-100 flex gap-4">
+                    <div class="text-center"><p class="text-xl font-black text-blue-600">124</p><p class="text-[9px] font-bold uppercase text-slate-400 tracking-widest">Elogios</p></div>
+                    <div class="border-l border-slate-100 px-4 text-center"><p class="text-xl font-black text-red-500">12</p><p class="text-[9px] font-bold uppercase text-slate-400 tracking-widest">Críticas</p></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-white p-8 rounded-[35px] border border-slate-100 hover:shadow-xl transition-all">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-black italic text-sm">ML</div>
+                        <div><p class="font-black text-slate-900 text-sm">Marcos Lira</p><p class="text-[9px] font-bold text-slate-400 uppercase">Paciente Estável</p></div>
+                    </div>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-6 italic">"A facilidade de usar a IA para tirar dúvidas sobre documentos antes de vir foi sensacional. Economizou meu tempo!"</p>
+                    <div class="flex text-yellow-400 text-xs"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                </div>
+
+                <div class="bg-white p-8 rounded-[35px] border border-slate-100 hover:shadow-xl transition-all">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center text-slate-600 font-black italic text-sm">AA</div>
+                        <div><p class="font-black text-slate-900 text-sm">Anônimo</p><p class="text-[9px] font-bold text-slate-400 uppercase">Acompanhante</p></div>
+                    </div>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-6 italic">"O atendimento médico é excelente, mas as cadeiras da recepção azul estão muito desconfortáveis para quem espera."</p>
+                    <div class="flex text-yellow-400 text-xs"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star text-slate-200"></i></div>
+                </div>
+
+                <div class="bg-slate-900 p-8 rounded-[35px] shadow-2xl text-white hover:-translate-y-2 transition-all">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center text-white font-black italic text-sm">RC</div>
+                        <div><p class="font-black text-white text-sm">Rita de Cássia</p><p class="text-[9px] font-bold text-red-400 uppercase tracking-widest">Protocolo Laranja</p></div>
+                    </div>
+                    <p class="text-slate-300 text-sm leading-relaxed mb-6 italic">"Fui atendida em menos de 10 minutos. O sistema de triagem funciona de verdade, me senti segura com a agilidade."</p>
+                    <div class="flex text-blue-400 text-xs"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                </div>
+
+                <div class="bg-white p-8 rounded-[35px] border border-slate-100 hover:shadow-xl transition-all">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center text-green-600 font-black italic text-sm">JP</div>
+                        <div><p class="font-black text-slate-900 text-sm">João Pedro</p><p class="text-[9px] font-bold text-slate-400 uppercase">Paciente PCD</p></div>
+                    </div>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-6 italic">"Muito satisfeito com a acessibilidade da unidade e o treinamento dos enfermeiros para atendimento especializado."</p>
+                    <div class="flex text-yellow-400 text-xs"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                </div>
+
+                <div class="bg-white p-8 rounded-[35px] border border-slate-100 hover:shadow-xl transition-all">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center text-orange-600 font-black italic text-sm">SF</div>
+                        <div><p class="font-black text-slate-900 text-sm">Sandra Farias</p><p class="text-[9px] font-bold text-slate-400 uppercase">Mãe de Paciente</p></div>
+                    </div>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-6 italic">"O ar condicionado da sala de espera pediátrica estava muito frio hoje. Fora isso, o médico foi um anjo."</p>
+                    <div class="flex text-yellow-400 text-xs"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star text-slate-200"></i></div>
+                </div>
+
+                <div class="bg-white p-8 rounded-[35px] border border-slate-100 hover:shadow-xl transition-all">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center text-purple-600 font-black italic text-sm">TG</div>
+                        <div><p class="font-black text-slate-900 text-sm">Tiago Gomes</p><p class="text-[9px] font-bold text-slate-400 uppercase">Idoso/Preferencial</p></div>
+                    </div>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-6 italic">"A limpeza do local é impecável, algo raro de se ver em unidades tão cheias. Parabéns à equipe de higiene."</p>
+                    <div class="flex text-yellow-400 text-xs"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const chatWindow = document.getElementById('chat-window');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const modeIndicator = document.getElementById('mode-indicator');
+        let currentMode = null;
+
+        function setMode(mode) {
+            currentMode = mode;
+            userInput.disabled = false;
+            sendBtn.disabled = false;
+            userInput.focus();
+            
+            if(mode === 'anonimo') {
+                modeIndicator.innerHTML = '<i class="fas fa-user-secret mr-1"></i> Modo Anônimo Ativado - Identidade Protegida';
+                modeIndicator.className = "text-[9px] text-center text-orange-500 mt-4 font-black uppercase tracking-[0.2em]";
+                addMessage("Sistema", "Você iniciou um atendimento **Anônimo**. Relate o ocorrido sem preocupações.", "sys");
+            } else {
+                modeIndicator.innerHTML = '<i class="fas fa-id-card mr-1"></i> Modo Identificado - Registro Oficial';
+                modeIndicator.className = "text-[9px] text-center text-blue-600 mt-4 font-black uppercase tracking-[0.2em]";
+                addMessage("Sistema", "Modo **Identificado**. No final, solicitaremos seu contato para retorno.", "sys");
+            }
+        }
+
+        function addMessage(sender, text, type) {
+            const div = document.createElement('div');
+            if (type === "sys") {
+                div.className = "flex justify-center";
+                div.innerHTML = `<span class="bg-slate-100 text-slate-500 text-[9px] px-4 py-1 rounded-full font-bold uppercase tracking-widest">${text}</span>`;
+            } else if (type === "user") {
+                div.className = "flex items-start justify-end";
+                div.innerHTML = `<div class="bg-blue-600 text-white p-4 rounded-3xl rounded-tr-none shadow-md max-w-[85%] text-sm">${text}</div>`;
+            } else {
+                div.className = "flex items-start";
+                div.innerHTML = `<div class="bg-white p-5 rounded-3xl rounded-tl-none shadow-md max-w-[85%] border border-slate-100 text-sm">
+                    <p class="text-blue-600 font-black text-[9px] uppercase tracking-widest mb-1">Ouvidoria diz:</p>${text}</div>`;
+            }
+            chatWindow.appendChild(div);
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+
+        function sendMessage() {
+            const text = userInput.value.trim();
+            if(!text) return;
+            addMessage("Você", text, "user");
+            userInput.value = "";
+            
+            setTimeout(() => {
+                addMessage("Ouvidoria", `Recebi seu relato no modo **${currentMode.toUpperCase()}**. Nossa equipe de gestão será notificada agora mesmo para análise. Protocolo: #${Math.floor(100000 + Math.random() * 900000)}`, "ai");
+            }, 1000);
+        }
+
+        userInput.addEventListener("keypress", (e) => { if(e.key === "Enter") sendMessage(); });
+
+        // Gráfico Protocolo Manchester (Todas as classificações)
+        const ctx = document.getElementById('chartManchester').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Emergência', 'Muito Urgente', 'Urgente', 'Pouco Urgente', 'Não Urgente'],
+                datasets: [{
+                    data: [5, 12, 28, 45, 10],
+                    backgroundColor: ['#dc2626', '#f97316', '#fbbf24', '#22c55e', '#3b82f6'],
+                    borderWidth: 0,
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                cutout: '80%',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } }
+            }
+        });
+    </script></body></html>  
